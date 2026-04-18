@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Flow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="hero-panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Finance Flow Pro</p>
+          <h1>Butun finans akisini tek merkezden yonet.</h1>
+          <p class="hero-text">
+            Gelir-gider takibi, kategori yonetimi, filtreleme, grafikler ve hizli
+            duzenleme ayni panelde.
+          </p>
+        </div>
+
+        <div class="hero-card">
+          <span class="hero-badge">Demo Hesap</span>
+          <p><strong>E-posta</strong> test@example.com</p>
+          <p><strong>Sifre</strong> password123</p>
+        </div>
+
+        <div class="hero-note">
+          <p class="eyebrow">Neler var?</p>
+          <ul>
+            <li>Canli ozet kartlari</li>
+            <li>Trend ve dagilim grafikleri</li>
+            <li>Islem duzenleme ve silme</li>
+            <li>Kategori duzenleme ve silme</li>
+            <li>Filtreleme, arama ve CSV export</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <section id="auth-view" class="panel auth-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Hos geldin</p>
+              <h2>Hesabina giris yap</h2>
+            </div>
+            <button id="toggle-auth-mode" class="ghost-button" type="button">
+              Kayit Ol
+            </button>
+          </div>
+
+          <form id="auth-form" class="stack">
+            <div id="name-field" class="field hidden">
+              <label for="name">Ad Soyad</label>
+              <input id="name" name="name" type="text" placeholder="Ornek: Derya Solak" />
+            </div>
+
+            <div class="field">
+              <label for="email">E-posta</label>
+              <input id="email" name="email" type="email" placeholder="ornek@mail.com" required />
+            </div>
+
+            <div class="field">
+              <label for="password">Sifre</label>
+              <input id="password" name="password" type="password" placeholder="En az 8 karakter" required />
+            </div>
+
+            <button id="auth-submit" class="primary-button" type="submit">Giris Yap</button>
+            <p id="auth-message" class="form-message"></p>
+          </form>
+        </section>
+
+        <section id="app-view" class="app-view hidden">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Kontrol Paneli</p>
+              <h2 id="welcome-title">Merhaba</h2>
+              <p id="status-text" class="meta"></p>
+            </div>
+            <div class="topbar-actions">
+              <button id="refresh-button" class="ghost-button" type="button">Yenile</button>
+              <button id="export-button" class="ghost-button" type="button">CSV Export</button>
+              <button id="logout-button" class="ghost-button" type="button">Cikis</button>
+            </div>
+          </div>
+
+          <section class="stats-grid">
+            <article class="stat-card income">
+              <span>Toplam Gelir</span>
+              <strong id="income-total">0 TL</strong>
+              <small id="income-subtext">0 kayit</small>
+            </article>
+            <article class="stat-card expense">
+              <span>Toplam Gider</span>
+              <strong id="expense-total">0 TL</strong>
+              <small id="expense-subtext">0 kayit</small>
+            </article>
+            <article class="stat-card balance">
+              <span>Net Bakiye</span>
+              <strong id="balance-total">0 TL</strong>
+              <small id="balance-subtext">Bu gorunum icin</small>
+            </article>
+            <article class="stat-card neutral">
+              <span>Islem Sayisi</span>
+              <strong id="transaction-total">0</strong>
+              <small id="transaction-subtext">Filtrelenmis sonuc</small>
+            </article>
+          </section>
+
+          <section class="analytics-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Trend</p>
+                  <h3>Aylik net akis</h3>
+                </div>
+              </div>
+              <canvas id="trend-chart" height="220"></canvas>
+            </article>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Dagilim</p>
+                  <h3>Gider kategorileri</h3>
+                </div>
+              </div>
+              <div class="donut-layout">
+                <canvas id="category-chart" width="260" height="260"></canvas>
+                <div id="category-chart-legend" class="legend-list"></div>
+              </div>
+            </article>
+
+            <article class="panel insight-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Insights</p>
+                  <h3>Hizli yorumlar</h3>
+                </div>
+              </div>
+              <div id="insight-list" class="insight-list"></div>
+            </article>
+          </section>
+
+          <section class="management-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Filtreler</p>
+                  <h3>Listeyi daralt</h3>
+                </div>
+                <button id="clear-filters-button" class="ghost-button" type="button">Temizle</button>
+              </div>
+
+              <form id="filter-form" class="stack">
+                <div class="field">
+                  <label for="filter-search">Arama</label>
+                  <input id="filter-search" name="search" type="text" placeholder="Aciklama veya kategori ara" />
+                </div>
+
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="filter-type">Tip</label>
+                    <select id="filter-type" name="type">
+                      <option value="ALL">Tum islemler</option>
+                      <option value="INCOME">Sadece gelir</option>
+                      <option value="EXPENSE">Sadece gider</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="filter-category">Kategori</label>
+                    <select id="filter-category" name="categoryId">
+                      <option value="ALL">Tum kategoriler</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="filter-start-date">Baslangic</label>
+                    <input id="filter-start-date" name="startDate" type="date" />
+                  </div>
+
+                  <div class="field">
+                    <label for="filter-end-date">Bitis</label>
+                    <input id="filter-end-date" name="endDate" type="date" />
+                  </div>
+                </div>
+
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="filter-sort">Sirala</label>
+                    <select id="filter-sort" name="sort">
+                      <option value="date_desc">Tarih (yeni-eski)</option>
+                      <option value="date_asc">Tarih (eski-yeni)</option>
+                      <option value="amount_desc">Tutar (buyuk-kucuk)</option>
+                      <option value="amount_asc">Tutar (kucuk-buyuk)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="filter-limit">Gosterim limiti</label>
+                    <select id="filter-limit" name="limit">
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                      <option value="100" selected>100</option>
+                      <option value="200">200</option>
+                    </select>
+                  </div>
+                </div>
+              </form>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Kategori</p>
+                  <h3 id="category-form-title">Kategori ekle</h3>
+                </div>
+                <button id="cancel-category-edit" class="ghost-button hidden" type="button">Iptal</button>
+              </div>
+
+              <form id="category-form" class="stack">
+                <input id="category-id" name="id" type="hidden" />
+
+                <div class="field">
+                  <label for="category-name">Kategori adi</label>
+                  <input id="category-name" name="name" type="text" placeholder="Ornek: Market" required />
+                </div>
+
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="category-type">Tip</label>
+                    <select id="category-type" name="type">
+                      <option value="EXPENSE">Gider</option>
+                      <option value="INCOME">Gelir</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="category-color">Renk</label>
+                    <input id="category-color" name="color" type="color" value="#ff7a59" />
+                  </div>
+                </div>
+
+                <button id="category-submit" class="primary-button" type="submit">Kategori kaydet</button>
+                <p id="category-message" class="form-message"></p>
+              </form>
+
+              <div class="list-block">
+                <div class="section-title-row">
+                  <h4>Kategoriler</h4>
+                  <span id="category-count" class="count-pill">0</span>
+                </div>
+                <div id="category-list" class="list"></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Islem</p>
+                  <h3 id="transaction-form-title">Yeni islem ekle</h3>
+                </div>
+                <button id="cancel-transaction-edit" class="ghost-button hidden" type="button">Iptal</button>
+              </div>
+
+              <form id="transaction-form" class="stack">
+                <input id="transaction-id" name="id" type="hidden" />
+
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="transaction-amount">Tutar</label>
+                    <input id="transaction-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="250" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="transaction-type">Tip</label>
+                    <select id="transaction-type" name="type">
+                      <option value="EXPENSE">Gider</option>
+                      <option value="INCOME">Gelir</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="transaction-category">Kategori</label>
+                  <select id="transaction-category" name="categoryId" required></select>
+                </div>
+
+                <div class="field">
+                  <label for="transaction-description">Aciklama</label>
+                  <input id="transaction-description" name="description" type="text" placeholder="Ornek: Haftalik market" />
+                </div>
+
+                <div class="field">
+                  <label for="transaction-date">Tarih</label>
+                  <input id="transaction-date" name="date" type="date" required />
+                </div>
+
+                <button id="transaction-submit" class="primary-button" type="submit">Islem kaydet</button>
+                <p id="transaction-message" class="form-message"></p>
+              </form>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Islem Akisi</p>
+                <h3>Detayli hareket listesi</h3>
+              </div>
+              <span id="transaction-count" class="count-pill">0</span>
+            </div>
+            <div id="transaction-list" class="transaction-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+  </html>
